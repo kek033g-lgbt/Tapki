@@ -1,9 +1,6 @@
 import tkinter as tk
 import time
-from meowscarada.game import (
-    GameState, GRID_W, GRID_H, CELL,
-    SPRINT_DURATION, SPRINT_COOLDOWN
-)
+from meowscarada.game import GameState, GRID_W, GRID_H, CELL
 
 # Цвета
 C_WALL    = '#1a1a1a'
@@ -24,6 +21,7 @@ class Renderer:
     def __init__(self, canvas: tk.Canvas, hud: tk.Frame,
                  lbl_tokens: tk.Label, lbl_sprint: tk.Label, lbl_tagilla: tk.Label):
         self.canvas = canvas
+        self.hud = hud
         self.lbl_tokens = lbl_tokens
         self.lbl_sprint = lbl_sprint
         self.lbl_tagilla = lbl_tagilla

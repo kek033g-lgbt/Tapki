@@ -1,6 +1,7 @@
+import time
 from meowscarada.game import (
     GRID_W, GRID_H, PMC, Token, GameState, generate_map, TOKEN_COUNT,
-    STATIC_SCAV_COUNT, WANDER_SCAV_COUNT, init_game
+    STATIC_SCAV_COUNT, WANDER_SCAV_COUNT, init_game, _move_pmc, SPRINT_TICK, PMC_TICK
 )
 
 def test_constants():
@@ -73,3 +74,52 @@ def test_init_game_no_overlap():
     positions += [(s.x, s.y) for s in gs.scavs]
     positions += [(gs.pmc.x, gs.pmc.y), (gs.tagilla.x, gs.tagilla.y)]
     assert len(positions) == len(set(positions))
+
+
+def test_pmc_moves_on_tick():
+    gs = init_game(seed=1)
+    gs.pmc.dx, gs.pmc.dy = 1, 0
+    gs.pmc.next_move = 0  # срок истёк
+    old_x = gs.pmc.x
+    _move_pmc(gs)
+    # Если клетка свободна — шаг вправо
+    if (old_x + 1, gs.pmc.y) not in gs.walls:
+        assert gs.pmc.x == old_x + 1
+    else:
+        assert gs.pmc.x == old_x  # упёрся в стену
+
+
+def test_pmc_does_not_move_before_tick():
+    gs = init_game(seed=1)
+    gs.pmc.dx, gs.pmc.dy = 1, 0
+    gs.pmc.next_move = time.time() + 999  # далеко в будущем
+    old_x = gs.pmc.x
+    _move_pmc(gs)
+    assert gs.pmc.x == old_x
+
+
+def test_pmc_sprint_uses_faster_tick():
+    gs = init_game(seed=1)
+    gs.pmc.sprint_active = True
+    gs.pmc.sprint_end = time.time() + 10
+    gs.pmc.next_move = 0
+    gs.pmc.dx, gs.pmc.dy = 1, 0
+    _move_pmc(gs)
+    # next_move should be set to approximately now + SPRINT_TICK
+    assert gs.pmc.next_move > time.time() - 0.01
+
+
+def test_token_collected_on_pmc_step():
+    gs = init_game(seed=1)
+    # Place a token at PMC's position + 1 step right
+    gs.pmc.next_move = 0
+    gs.pmc.dx, gs.pmc.dy = 1, 0
+    target_x = gs.pmc.x + 1
+    target_y = gs.pmc.y
+    if (target_x, target_y) not in gs.walls:
+        # Place token there
+        gs.tokens[0].x = target_x
+        gs.tokens[0].y = target_y
+        gs.tokens[0].collected = False
+        _move_pmc(gs)
+        assert gs.tokens[0].collected

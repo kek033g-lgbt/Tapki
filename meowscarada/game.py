@@ -163,3 +163,45 @@ def init_game(seed: int = None) -> GameState:
         walls=walls,
         status='playing'
     )
+
+
+def handle_input(gs: GameState, event_keysym: str):
+    """Обновляет направление ЧВК или активирует спринт."""
+    if gs.status != 'playing':
+        return
+    key = event_keysym.lower()
+    if key in ('left', 'a'):
+        gs.pmc.dx, gs.pmc.dy = -1, 0
+    elif key in ('right', 'd'):
+        gs.pmc.dx, gs.pmc.dy = 1, 0
+    elif key in ('up', 'w'):
+        gs.pmc.dx, gs.pmc.dy = 0, -1
+    elif key in ('down', 's'):
+        gs.pmc.dx, gs.pmc.dy = 0, 1
+    elif key in ('shift_l', 'shift_r'):
+        now = time.time()
+        if not gs.pmc.sprint_active and now >= gs.pmc.sprint_cd_end:
+            gs.pmc.sprint_active = True
+            gs.pmc.sprint_end = now + SPRINT_DURATION
+            gs.pmc.sprint_cd_end = now + SPRINT_DURATION + SPRINT_COOLDOWN
+
+
+def _move_pmc(gs: GameState):
+    """Движение ЧВК, сбор жетонов, управление спринтом."""
+    now = time.time()
+    pmc = gs.pmc
+    # Завершение спринта
+    if pmc.sprint_active and now >= pmc.sprint_end:
+        pmc.sprint_active = False
+    if now < pmc.next_move:
+        return
+    tick = SPRINT_TICK if pmc.sprint_active else PMC_TICK
+    pmc.next_move = now + tick
+    nx, ny = pmc.x + pmc.dx, pmc.y + pmc.dy
+    if (nx, ny) not in gs.walls:
+        pmc.x, pmc.y = nx, ny
+        pmc.move_count += 1
+    # Сбор жетонов
+    for token in gs.tokens:
+        if not token.collected and token.x == pmc.x and token.y == pmc.y:
+            token.collected = True

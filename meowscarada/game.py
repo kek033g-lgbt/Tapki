@@ -201,7 +201,7 @@ def _move_pmc(gs: GameState):
     if (nx, ny) not in gs.walls:
         pmc.x, pmc.y = nx, ny
         pmc.move_count += 1
-    # Сбор жетонов
-    for token in gs.tokens:
-        if not token.collected and token.x == pmc.x and token.y == pmc.y:
-            token.collected = True
+        # Сбор жетонов
+        for token in gs.tokens:
+            if not token.collected and token.x == pmc.x and token.y == pmc.y:
+                token.collected = True

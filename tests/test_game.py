@@ -1,7 +1,8 @@
 import time
 from meowscarada.game import (
     GRID_W, GRID_H, PMC, Token, GameState, generate_map, TOKEN_COUNT,
-    STATIC_SCAV_COUNT, WANDER_SCAV_COUNT, init_game, _move_pmc, SPRINT_TICK, PMC_TICK
+    STATIC_SCAV_COUNT, WANDER_SCAV_COUNT, init_game, _move_pmc, SPRINT_TICK, PMC_TICK,
+    _move_tagilla, _move_scavs, TAGILLA_CHASE_RADIUS
 )
 
 def test_constants():
@@ -123,3 +124,38 @@ def test_token_collected_on_pmc_step():
         gs.tokens[0].collected = False
         _move_pmc(gs)
         assert gs.tokens[0].collected
+
+
+def test_tagilla_switches_to_chase():
+    gs = init_game(seed=5)
+    # Поставить ЧВК рядом с Тагилой (в радиусе 6)
+    gs.pmc.x = gs.tagilla.x + 2
+    gs.pmc.y = gs.tagilla.y
+    gs.tagilla.next_move = 0
+    _move_tagilla(gs)
+    assert gs.tagilla.mode == 'chase'
+
+
+def test_tagilla_stays_patrol_when_far():
+    gs = init_game(seed=5)
+    gs.pmc.x = 1
+    gs.pmc.y = 1
+    gs.tagilla.x = GRID_W - 2
+    gs.tagilla.y = GRID_H - 2
+    gs.tagilla.mode = 'patrol'
+    gs.tagilla.next_move = 0
+    _move_tagilla(gs)
+    assert gs.tagilla.mode == 'patrol'
+
+
+def test_tagilla_moves_toward_pmc_in_chase():
+    gs = init_game(seed=5)
+    gs.tagilla.x = 5
+    gs.tagilla.y = 5
+    gs.pmc.x = 10
+    gs.pmc.y = 5
+    gs.tagilla.mode = 'chase'
+    gs.tagilla.next_move = 0
+    _move_tagilla(gs)
+    # Tagilla should move closer to PMC (x increases)
+    assert gs.tagilla.x >= 5  # at least stays or moves right

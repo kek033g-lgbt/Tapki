@@ -205,3 +205,68 @@ def _move_pmc(gs: GameState):
         for token in gs.tokens:
             if not token.collected and token.x == pmc.x and token.y == pmc.y:
                 token.collected = True
+
+
+def _dist(ax: int, ay: int, bx: int, by: int) -> float:
+    """Евклидово расстояние между двумя точками."""
+    return ((ax - bx) ** 2 + (ay - by) ** 2) ** 0.5
+
+
+def _move_tagilla(gs: GameState):
+    """Движение Тагилы: патруль или преследование ЧВК."""
+    now = time.time()
+    t = gs.tagilla
+    if now < t.next_move:
+        return
+    t.next_move = now + TAGILLA_TICK
+    pmc = gs.pmc
+    dist = _dist(t.x, t.y, pmc.x, pmc.y)
+    t.mode = 'chase' if dist <= TAGILLA_CHASE_RADIUS else 'patrol'
+    if t.mode == 'chase':
+        # Шаг в направлении ЧВК, предпочитаем ось с большей разницей
+        dx = 0 if pmc.x == t.x else (1 if pmc.x > t.x else -1)
+        dy = 0 if pmc.y == t.y else (1 if pmc.y > t.y else -1)
+        if abs(pmc.x - t.x) >= abs(pmc.y - t.y):
+            step = (t.x + dx, t.y)
+        else:
+            step = (t.x, t.y + dy)
+        if step not in gs.walls:
+            t.x, t.y = step
+    else:
+        if not t.patrol_route:
+            return
+        target = t.patrol_route[t.patrol_idx % len(t.patrol_route)]
+        if (t.x, t.y) == target:
+            t.patrol_idx += 1
+            if t.patrol_route:
+                target = t.patrol_route[t.patrol_idx % len(t.patrol_route)]
+        dx = 0 if target[0] == t.x else (1 if target[0] > t.x else -1)
+        dy = 0 if target[1] == t.y else (1 if target[1] > t.y else -1)
+        if abs(target[0] - t.x) >= abs(target[1] - t.y):
+            step = (t.x + dx, t.y)
+        else:
+            step = (t.x, t.y + dy)
+        if step not in gs.walls:
+            t.x, t.y = step
+
+
+def _move_scavs(gs: GameState):
+    """Движение скавов: статичные остаются, бродячие блуждают и меняют направление."""
+    now = time.time()
+    directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+    static_positions = {(s.x, s.y) for s in gs.scavs if not s.wandering}
+    for scav in gs.scavs:
+        if not scav.wandering:
+            continue
+        if now >= scav.next_dir_change:
+            scav.dx, scav.dy = random.choice(directions)
+            scav.next_dir_change = now + SCAV_CHANGE_DIR
+        if now < scav.next_move:
+            continue
+        scav.next_move = now + SCAV_WANDER_TICK
+        nx, ny = scav.x + scav.dx, scav.y + scav.dy
+        blocked = gs.walls | static_positions
+        if (nx, ny) not in blocked:
+            scav.x, scav.y = nx, ny
+        else:
+            scav.dx, scav.dy = random.choice(directions)

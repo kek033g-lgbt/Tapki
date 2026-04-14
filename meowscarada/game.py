@@ -238,8 +238,7 @@ def _move_tagilla(gs: GameState):
         target = t.patrol_route[t.patrol_idx % len(t.patrol_route)]
         if (t.x, t.y) == target:
             t.patrol_idx += 1
-            if t.patrol_route:
-                target = t.patrol_route[t.patrol_idx % len(t.patrol_route)]
+            target = t.patrol_route[t.patrol_idx % len(t.patrol_route)]
         dx = 0 if target[0] == t.x else (1 if target[0] > t.x else -1)
         dy = 0 if target[1] == t.y else (1 if target[1] > t.y else -1)
         if abs(target[0] - t.x) >= abs(target[1] - t.y):

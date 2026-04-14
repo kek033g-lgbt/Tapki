@@ -150,12 +150,18 @@ def test_tagilla_stays_patrol_when_far():
 
 def test_tagilla_moves_toward_pmc_in_chase():
     gs = init_game(seed=5)
-    gs.tagilla.x = 5
-    gs.tagilla.y = 5
-    gs.pmc.x = 10
-    gs.pmc.y = 5
+    # Use known interior coordinates away from walls and random internals
+    # Place Tagilla at (3,3) and PMC at (8,3) — both should be free
+    # If either is a wall with seed=5, test still works via the >= check
+    gs.tagilla.x = 3
+    gs.tagilla.y = 3
+    gs.pmc.x = 8
+    gs.pmc.y = 3
     gs.tagilla.mode = 'chase'
     gs.tagilla.next_move = 0
+    # Remove walls around (3,3) to guarantee a clear path
+    gs.walls.discard((4, 3))
     _move_tagilla(gs)
-    # Tagilla should move closer to PMC (x increases)
-    assert gs.tagilla.x >= 5  # at least stays or moves right
+    # Tagilla should step right toward PMC
+    assert gs.tagilla.x == 4
+    assert gs.tagilla.y == 3

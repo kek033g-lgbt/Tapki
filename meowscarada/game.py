@@ -69,3 +69,30 @@ class GameState:
     walls: Set[Tuple[int, int]] = field(default_factory=set)
     status: str = 'playing'   # 'playing' | 'win' | 'lose'
     killer: str = ''          # 'Тагила' | 'Дикий'
+
+
+def generate_map(seed: int = None):
+    """Возвращает (walls: set, free: list) — свободные внутренние клетки."""
+    if seed is not None:
+        random.seed(seed)
+    walls = set()
+    # Периметр
+    for x in range(GRID_W):
+        walls.add((x, 0))
+        walls.add((x, GRID_H - 1))
+    for y in range(GRID_H):
+        walls.add((0, y))
+        walls.add((GRID_W - 1, y))
+    # Случайные внутренние стены (~15% внутренних клеток)
+    for x in range(2, GRID_W - 2):
+        for y in range(2, GRID_H - 2):
+            if random.random() < 0.15:
+                walls.add((x, y))
+    # Свободные клетки
+    free = [
+        (x, y)
+        for x in range(1, GRID_W - 1)
+        for y in range(1, GRID_H - 1)
+        if (x, y) not in walls
+    ]
+    return walls, free

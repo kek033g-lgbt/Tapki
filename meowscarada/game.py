@@ -1,0 +1,71 @@
+from dataclasses import dataclass, field
+from typing import List, Tuple
+import random, time
+
+GRID_W = 20
+GRID_H = 20
+CELL = 32
+TOKEN_COUNT = 10
+STATIC_SCAV_COUNT = 4
+WANDER_SCAV_COUNT = 3
+TAGILLA_CHASE_RADIUS = 6
+
+PMC_TICK = 0.15       # seconds per move
+SPRINT_TICK = 0.075   # seconds per move while sprinting
+SPRINT_DURATION = 2.0
+SPRINT_COOLDOWN = 5.0
+TAGILLA_TICK = 0.20
+SCAV_WANDER_TICK = 0.30
+SCAV_CHANGE_DIR = 1.5  # seconds between direction changes
+
+
+@dataclass
+class PMC:
+    x: int
+    y: int
+    dx: int = 0
+    dy: int = 0
+    sprint_active: bool = False
+    sprint_end: float = 0.0
+    sprint_cd_end: float = 0.0
+    next_move: float = 0.0
+    move_count: int = 0
+
+
+@dataclass
+class Token:
+    x: int
+    y: int
+    collected: bool = False
+
+
+@dataclass
+class Scav:
+    x: int
+    y: int
+    wandering: bool = False
+    dx: int = 0
+    dy: int = 0
+    next_move: float = 0.0
+    next_dir_change: float = 0.0
+
+
+@dataclass
+class Tagilla:
+    x: int
+    y: int
+    mode: str = 'patrol'   # 'patrol' | 'chase'
+    patrol_route: List[Tuple[int,int]] = field(default_factory=list)
+    patrol_idx: int = 0
+    next_move: float = 0.0
+
+
+@dataclass
+class GameState:
+    pmc: PMC = field(default_factory=lambda: PMC(1, 1))
+    tagilla: Tagilla = field(default_factory=lambda: Tagilla(10, 10))
+    scavs: List[Scav] = field(default_factory=list)
+    tokens: List[Token] = field(default_factory=list)
+    walls: set = field(default_factory=set)
+    status: str = 'playing'   # 'playing' | 'win' | 'lose'
+    killer: str = ''          # 'Тагила' | 'Дикий'

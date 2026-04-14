@@ -2,7 +2,7 @@ import time
 from meowscarada.game import (
     GRID_W, GRID_H, PMC, Token, GameState, generate_map, TOKEN_COUNT,
     STATIC_SCAV_COUNT, WANDER_SCAV_COUNT, init_game, _move_pmc, SPRINT_TICK, PMC_TICK,
-    _move_tagilla, _move_scavs, TAGILLA_CHASE_RADIUS
+    _move_tagilla, _move_scavs, TAGILLA_CHASE_RADIUS, _check_collisions, _check_win, update
 )
 
 def test_constants():
@@ -165,3 +165,37 @@ def test_tagilla_moves_toward_pmc_in_chase():
     # Tagilla should step right toward PMC
     assert gs.tagilla.x == 4
     assert gs.tagilla.y == 3
+
+
+def test_tagilla_collision_kills_pmc():
+    gs = init_game(seed=7)
+    gs.tagilla.x, gs.tagilla.y = gs.pmc.x, gs.pmc.y
+    _check_collisions(gs)
+    assert gs.status == 'lose'
+    assert gs.killer == 'Тагила'
+
+
+def test_scav_collision_kills_pmc():
+    gs = init_game(seed=7)
+    gs.scavs[0].x, gs.scavs[0].y = gs.pmc.x, gs.pmc.y
+    _check_collisions(gs)
+    assert gs.status == 'lose'
+    assert gs.killer == 'Дикий'
+
+
+def test_all_tokens_win():
+    gs = init_game(seed=7)
+    for t in gs.tokens:
+        t.collected = True
+    _check_win(gs)
+    assert gs.status == 'win'
+
+
+def test_update_does_nothing_when_not_playing():
+    gs = init_game(seed=7)
+    gs.status = 'lose'
+    gs.pmc.dx, gs.pmc.dy = 1, 0
+    gs.pmc.next_move = 0
+    old_x = gs.pmc.x
+    update(gs)
+    assert gs.pmc.x == old_x  # PMC did not move

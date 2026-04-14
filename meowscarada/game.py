@@ -269,3 +269,33 @@ def _move_scavs(gs: GameState):
             scav.x, scav.y = nx, ny
         else:
             scav.dx, scav.dy = random.choice(directions)
+
+
+def _check_collisions(gs: GameState):
+    """Проверка столкновений ЧВК с врагами."""
+    if gs.tagilla.x == gs.pmc.x and gs.tagilla.y == gs.pmc.y:
+        gs.status = 'lose'
+        gs.killer = 'Тагила'
+        return
+    for scav in gs.scavs:
+        if scav.x == gs.pmc.x and scav.y == gs.pmc.y:
+            gs.status = 'lose'
+            gs.killer = 'Дикий'
+            return
+
+
+def _check_win(gs: GameState):
+    """Проверка условия победы — все жетоны собраны."""
+    if all(t.collected for t in gs.tokens):
+        gs.status = 'win'
+
+
+def update(gs: GameState):
+    """Главная функция тика — вызывается из game loop."""
+    if gs.status != 'playing':
+        return
+    _move_pmc(gs)
+    _move_tagilla(gs)
+    _move_scavs(gs)
+    _check_collisions(gs)
+    _check_win(gs)

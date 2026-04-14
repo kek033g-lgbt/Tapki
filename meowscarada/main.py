@@ -16,6 +16,7 @@ class App:
         root.resizable(False, False)
         self.gs = None
         self.renderer = None
+        self._after_id = None
         self._show_menu()
 
     # ── Экраны ────────────────────────────────────────────────────────────
@@ -63,6 +64,7 @@ class App:
 
     def _show_result(self, title: str, subtitle: str):
         self._clear()
+        self.renderer = None
         self.root.unbind('<KeyPress>')
         f = tk.Frame(self.root, bg='#111', width=GRID_W * CELL, height=GRID_H * CELL + HUD_H)
         f.pack_propagate(False)
@@ -81,6 +83,9 @@ class App:
     # ── Игровой цикл ──────────────────────────────────────────────────────
 
     def _start_game(self):
+        if self._after_id is not None:
+            self.root.after_cancel(self._after_id)
+            self._after_id = None
         seed = random.randint(0, 999999)
         self.gs = init_game(seed=seed)
         self._show_game()
@@ -101,7 +106,7 @@ class App:
         if self.gs.status == 'lose':
             self._show_result('ГОЛОВА-ГЛАЗА', f'Убит: {self.gs.killer}')
             return
-        self.root.after(TICK_MS, self._loop)
+        self._after_id = self.root.after(TICK_MS, self._loop)
 
 
 def main():

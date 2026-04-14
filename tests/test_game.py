@@ -42,3 +42,9 @@ def test_enough_free_cells():
     walls, free = generate_map(seed=42)
     # Нужно минимум: TOKEN_COUNT + 1(PMC) + 1(Tagilla) + 4(static scavs)
     assert len(free) >= TOKEN_COUNT + 1 + 1 + STATIC_SCAV_COUNT
+
+def test_generate_map_is_deterministic():
+    walls1, free1 = generate_map(seed=99)
+    walls2, free2 = generate_map(seed=99)
+    assert walls1 == walls2
+    assert free1 == free2

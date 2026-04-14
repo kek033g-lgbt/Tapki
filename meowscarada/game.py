@@ -73,8 +73,7 @@ class GameState:
 
 def generate_map(seed: int = None):
     """Возвращает (walls: set, free: list) — свободные внутренние клетки."""
-    if seed is not None:
-        random.seed(seed)
+    rng = random.Random(seed)
     walls = set()
     # Периметр
     for x in range(GRID_W):
@@ -86,7 +85,7 @@ def generate_map(seed: int = None):
     # Случайные внутренние стены (~15% внутренних клеток)
     for x in range(2, GRID_W - 2):
         for y in range(2, GRID_H - 2):
-            if random.random() < 0.15:
+            if rng.random() < 0.15:
                 walls.add((x, y))
     # Свободные клетки
     free = [

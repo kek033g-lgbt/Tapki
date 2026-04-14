@@ -110,23 +110,25 @@ def init_game(seed: int = None) -> GameState:
 
     # PMC
     pmc_pos = pop_free()
-    pmc = PMC(x=pmc_pos[0], y=pmc_pos[1], next_move=time.time())
+    pmc = PMC(x=pmc_pos[0], y=pmc_pos[1], next_move=0.0)
 
     # Тагила
     tag_pos = pop_free()
     cx, cy = GRID_W // 2, GRID_H // 2
     r = 3
     route = (
-        [(cx - r + i, cy - r) for i in range(6)] +
-        [(cx + r, cy - r + i) for i in range(6)] +
-        [(cx + r - i, cy + r) for i in range(6)] +
-        [(cx - r, cy + r - i) for i in range(6)]
+        [(cx - r + i, cy - r) for i in range(6)] +      # top: left→right
+        [(cx + r, cy - r + i) for i in range(1, 6)] +   # right: top→bottom (skip corner)
+        [(cx + r - i, cy + r) for i in range(1, 6)] +   # bottom: right→left (skip corner)
+        [(cx - r, cy + r - i) for i in range(1, 6)]     # left: bottom→top (skip corner)
     )
     route = [(x, y) for x, y in route if (x, y) not in walls]
+    if not route:
+        route = [(tag_pos[0], tag_pos[1])]
     tagilla = Tagilla(
         x=tag_pos[0], y=tag_pos[1],
         patrol_route=route,
-        next_move=time.time()
+        next_move=0.0
     )
 
     # Жетоны
@@ -149,8 +151,8 @@ def init_game(seed: int = None) -> GameState:
         scavs.append(Scav(
             x=pos[0], y=pos[1], wandering=True,
             dx=dx, dy=dy,
-            next_move=time.time(),
-            next_dir_change=time.time() + SCAV_CHANGE_DIR
+            next_move=0.0,
+            next_dir_change=0.0
         ))
 
     return GameState(

@@ -1,5 +1,3 @@
-import sys, os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from meowscarada.game import GRID_W, GRID_H, PMC, Token, GameState
 
 def test_constants():
@@ -16,3 +14,11 @@ def test_pmc_initial_position():
 def test_token_not_collected():
     t = Token(x=3, y=3)
     assert not t.collected
+
+def test_gamestate_defaults():
+    gs = GameState()
+    assert gs.status == 'playing'
+    assert gs.killer == ''
+    assert gs.scavs == []
+    assert gs.tokens == []
+    assert gs.walls == set()

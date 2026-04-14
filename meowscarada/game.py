@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import List, Tuple
+from typing import List, Set, Tuple
 import random, time
 
 GRID_W = 20
@@ -66,6 +66,6 @@ class GameState:
     tagilla: Tagilla = field(default_factory=lambda: Tagilla(10, 10))
     scavs: List[Scav] = field(default_factory=list)
     tokens: List[Token] = field(default_factory=list)
-    walls: set = field(default_factory=set)
+    walls: Set[Tuple[int, int]] = field(default_factory=set)
     status: str = 'playing'   # 'playing' | 'win' | 'lose'
     killer: str = ''          # 'Тагила' | 'Дикий'

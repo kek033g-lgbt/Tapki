@@ -95,3 +95,69 @@ def generate_map(seed: int = None):
         if (x, y) not in walls
     ]
     return walls, free
+
+
+def init_game(seed: int = None) -> GameState:
+    """Инициализирует игровое состояние с размещением всех сущностей."""
+    if seed is None:
+        seed = random.randint(0, 999999)
+    walls, free = generate_map(seed)
+    rng = random.Random(seed)
+    rng.shuffle(free)
+
+    def pop_free():
+        return free.pop(0)
+
+    # PMC
+    pmc_pos = pop_free()
+    pmc = PMC(x=pmc_pos[0], y=pmc_pos[1], next_move=time.time())
+
+    # Тагила
+    tag_pos = pop_free()
+    cx, cy = GRID_W // 2, GRID_H // 2
+    r = 3
+    route = (
+        [(cx - r + i, cy - r) for i in range(6)] +
+        [(cx + r, cy - r + i) for i in range(6)] +
+        [(cx + r - i, cy + r) for i in range(6)] +
+        [(cx - r, cy + r - i) for i in range(6)]
+    )
+    route = [(x, y) for x, y in route if (x, y) not in walls]
+    tagilla = Tagilla(
+        x=tag_pos[0], y=tag_pos[1],
+        patrol_route=route,
+        next_move=time.time()
+    )
+
+    # Жетоны
+    tokens = []
+    for _ in range(TOKEN_COUNT):
+        pos = pop_free()
+        tokens.append(Token(x=pos[0], y=pos[1]))
+
+    # Статичные скавы
+    scavs = []
+    for _ in range(STATIC_SCAV_COUNT):
+        pos = pop_free()
+        scavs.append(Scav(x=pos[0], y=pos[1], wandering=False))
+
+    # Бродячие скавы
+    directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+    for _ in range(WANDER_SCAV_COUNT):
+        pos = pop_free()
+        dx, dy = rng.choice(directions)
+        scavs.append(Scav(
+            x=pos[0], y=pos[1], wandering=True,
+            dx=dx, dy=dy,
+            next_move=time.time(),
+            next_dir_change=time.time() + SCAV_CHANGE_DIR
+        ))
+
+    return GameState(
+        pmc=pmc,
+        tagilla=tagilla,
+        scavs=scavs,
+        tokens=tokens,
+        walls=walls,
+        status='playing'
+    )

@@ -10,11 +10,8 @@ C_TAGILLA = '#cc0000'
 C_SCAV_S  = '#886600'  # статичный
 C_SCAV_W  = '#cc8800'  # бродячий
 C_TOKEN   = '#ffd700'
-C_HUD_BG  = '#111111'
-C_HUD_FG  = '#ffffff'
 
 HUD_H = 40
-CANVAS_H = GRID_H * CELL
 
 
 class Renderer:

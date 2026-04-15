@@ -199,3 +199,18 @@ def test_update_does_nothing_when_not_playing():
     old_x = gs.pmc.x
     update(gs)
     assert gs.pmc.x == old_x  # PMC did not move
+
+
+def test_static_scav_blocks_pmc():
+    gs = init_game(seed=7)
+    # Place a static scav directly to the right of PMC
+    gs.scavs[0].wandering = False
+    gs.scavs[0].x = gs.pmc.x + 1
+    gs.scavs[0].y = gs.pmc.y
+    # Remove wall at that position if any
+    gs.walls.discard((gs.scavs[0].x, gs.scavs[0].y))
+    gs.pmc.dx, gs.pmc.dy = 1, 0
+    gs.pmc.next_move = 0
+    old_x = gs.pmc.x
+    _move_pmc(gs)
+    assert gs.pmc.x == old_x  # PMC should be blocked

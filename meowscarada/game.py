@@ -198,7 +198,8 @@ def _move_pmc(gs: GameState):
     tick = SPRINT_TICK if pmc.sprint_active else PMC_TICK
     pmc.next_move = now + tick
     nx, ny = pmc.x + pmc.dx, pmc.y + pmc.dy
-    if (nx, ny) not in gs.walls:
+    static_positions = {(s.x, s.y) for s in gs.scavs if not s.wandering}
+    if (nx, ny) not in gs.walls and (nx, ny) not in static_positions:
         pmc.x, pmc.y = nx, ny
         pmc.move_count += 1
         # Сбор жетонов
